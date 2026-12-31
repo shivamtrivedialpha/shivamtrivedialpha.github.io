@@ -125,6 +125,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .body li + li { margin-top: 6px; }
 .body li::before { content: ""; position: absolute; left: 0; top: .56em; width: 9px; height: 9px; border-radius: 50%; background: var(--blue); }
 .body .tools { color: var(--muted); margin-top: 16px; }
+.body .try { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: 22px; }
 .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 48px clamp(20px, 2.4vw, 36px); }
 .cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .card .visual { height: clamp(180px, 17vw, 250px); border-radius: 24px; margin-bottom: 20px; }
@@ -308,6 +309,21 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
           <div class="result"><b>Within 5%</b><span>Fault currents worked out by hand, compared with the software</span></div>
           <p>We modelled a six-bus network and checked its fault currents by hand. We then set distance protection on the two lines feeding the fault and confirmed that it cleared.</p>
           <p class="tools">PowerWorld and MATLAB</p>
+        </div>
+      </article>
+
+      <article class="project" id="p-solar">
+        <canvas class="visual" data-v="solar" aria-hidden="true"></canvas>
+        <div class="body">
+          <h4>Solar Today, a rooftop solar forecast app</h4>
+          <p class="about">Personal project, December 2026</p>
+          <div class="result"><b>Within 0.6%</b><span>Daily energy compared with pvlib, a widely used solar library, over 96 simulated clear days</span></div>
+          <p>Pick a town, describe your roof and see how much power it could make hour by hour. The app uses live weather forecasts and allows for panel heat, losses and the inverter's limit.</p>
+          <p class="tools">React, TypeScript and the Open-Meteo API</p>
+          <div class="try">
+            <a class="button" href="https://shivamtrivedialpha.github.io/solar-today/">Try the app</a>
+            <a class="textlink" href="https://github.com/shivamtrivedialpha/solar-today">See the code</a>
+          </div>
         </div>
       </article>
     </div>
@@ -531,7 +547,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
     </div>
     <div id="s-code">
       <dt>Programming languages</dt>
-      <dd>Java, Python, C, C++, C#, JavaScript, SQL, MATLAB and VHDL. Learning TypeScript and React next.</dd>
+      <dd>Java, Python, C, C++, C#, JavaScript, SQL, MATLAB and VHDL. Learning TypeScript and React.</dd>
     </div>
     <div id="s-practice">
       <dt>Software development</dt>
@@ -559,7 +575,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 <script>
 // Fill these in to show them in the contact section.
 var EMAIL = 'shivamtrivedi35@yahoo.com';   // for example 'name@example.com'
-var GITHUB = '';  // your GitHub username
+var GITHUB = 'shivamtrivedialpha';  // your GitHub username
 (function () {
   var e = document.getElementById('email'), g = document.getElementById('github');
   if (EMAIL) { e.href = 'mailto:' + EMAIL; e.textContent = EMAIL; e.hidden = false; }
@@ -964,6 +980,16 @@ function fit(canvas, ctx) {
       wave(w, h / 2, function (x) { return A * Math.sin(k * x - t * 1.6 + e); }, BLUE, 5);
       dot(w * 0.72, h / 2 - A * Math.sin(k * w * 0.72 - t * 1.6 + e), 10, SUN);
     },
+    // The sun rides the day's power curve, which goes flat at the inverter's limit.
+    solar: function (w, h, t) {
+      var base = h * 0.8, top = h * 0.62, cap = 0.84, x0 = w * 0.09, x1 = w * 0.91, p = [], q = [], i;
+      function y(f) { return base - top * Math.pow(Math.sin(Math.PI * f), 1.5); }
+      for (i = 0; i <= 80; i++) { var f = i / 80, x = x0 + (x1 - x0) * f; q.push([x, y(f)]); p.push([x, Math.max(y(f), base - top * cap)]); }
+      g.beginPath(); g.moveTo(x0, base); p.forEach(function (k) { g.lineTo(k[0], k[1]); }); g.closePath(); g.fillStyle = 'rgba(255,179,0,.32)'; g.fill();
+      line(q, '#8FAAE0', 2.5, [2, 8]); line(p, BLUE, 5); line([[0, base], [w, base]], INK, 2);
+      var s = 0.5 - 0.42 * Math.cos(t * 0.45), sx = x0 + (x1 - x0) * s, sy = Math.max(y(s), base - top * cap);
+      line([[sx, sy], [sx, base]], INK, 1.5); g.globalAlpha = 0.28; dot(sx, sy, 25, SUN); g.globalAlpha = 1; dot(sx, sy, 16, WHITE); dot(sx, sy, 13, SUN);
+    },
     // Harmonics fade out and leave a clean wave.
     filters: function (w, h, t) {
       var k = TAU * 1.6 / w, A = h * 0.26, cut = w * (0.5 + 0.28 * Math.sin(t * 0.6));
@@ -1166,12 +1192,12 @@ function fit(canvas, ctx) {
   var views = {
     electrical: {
       title: 'Shivam Trivedi, graduate electrical engineer',
-      groups: [['Power and energy', ['thesis', 'filters', 'protection']], ['Control and embedded systems', ['drone', 'motor', 'maglev']], ['Software and robotics', ['planner', 'skilldev']]],
+      groups: [['Power and energy', ['thesis', 'filters', 'protection', 'solar']], ['Control and embedded systems', ['drone', 'motor', 'maglev']], ['Software and robotics', ['planner', 'skilldev']]],
       skills: ['design', 'power', 'lab', 'code', 'practice', 'ai']
     },
     software: {
       title: 'Shivam Trivedi, graduate software engineer',
-      groups: [['Software and robotics', ['skilldev', 'planner', 'drone']], ['Software for power and control', ['thesis', 'motor', 'maglev']], ['Electrical engineering', ['filters', 'protection']]],
+      groups: [['Software and robotics', ['solar', 'skilldev', 'planner', 'drone']], ['Software for power and control', ['thesis', 'motor', 'maglev']], ['Electrical engineering', ['filters', 'protection']]],
       skills: ['code', 'practice', 'ai', 'lab', 'design', 'power']
     }
   };
